@@ -1,0 +1,14 @@
+@tailwind base;@tailwind components;@tailwind utilities;
+body{@apply bg-bg text-slate-200 antialiased;background-image:radial-gradient(ellipse at top,#2a1650 0,transparent 55%)}
+.card{@apply bg-card border border-line rounded-xl p-5 transition duration-200 hover:border-brand hover:-translate-y-0.5 hover:shadow-lg hover:shadow-brand/20}
+.btn{@apply bg-brand hover:bg-violet-500 text-white font-bold px-4 py-2 rounded-lg transition disabled:opacity-50}
+.input{@apply w-full bg-bg border border-line rounded-lg px-3 py-2 outline-none focus:border-brand}
+.title{@apply font-display uppercase tracking-wide text-2xl text-white mb-4}
+.card{@apply bg-card/70 backdrop-blur-md}
+.title{@apply italic}
+@keyframes flutua{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.flutua{animation:flutua 5s ease-in-out infinite}@media (prefers-reduced-motion:reduce){.flutua{animation:none}}
+.title{@apply bg-gradient-to-r from-gold via-flame to-ice bg-clip-text text-transparent drop-shadow-[0_2px_12px_rgba(250,204,21,.35)]}
+.btn{@apply bg-gradient-to-r from-brand to-ice hover:brightness-110 shadow-lg shadow-brand/30}
+.card:nth-child(4n+1){border-top:3px solid #8b5cf6}.card:nth-child(4n+2){border-top:3px solid #facc15}.card:nth-child(4n+3){border-top:3px solid #fb923c}.card:nth-child(4n){border-top:3px solid #38bdf8}
+body{background-image:radial-gradient(ellipse at top,#3b1a7a 0,transparent 55%),radial-gradient(ellipse at bottom right,#0c3a5a 0,transparent 50%)}
