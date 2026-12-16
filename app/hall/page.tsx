@@ -5,11 +5,13 @@ import { supabaseServer } from "@/lib/supabase/server";
 export const dynamic = "force-dynamic";
 export default async function Hall() {
   const sb = supabaseServer();
-  const [{ data, error }, { data: champs }, { data: res }, { data: mem }] = await Promise.all([
+  const [{ data: hdata, error }, { data: champs }, { data: res }, { data: mem }, { data: hid }] = await Promise.all([
     sb.rpc("hall_of_fame"),
     sb.from("championships").select("id,name,starts_at").eq("status", "finalizado").order("starts_at"),
     sb.from("match_results").select("team_id,points,matches(championship_id)"),
-    sb.from("team_members").select("team_id,player_id")]);
+    sb.from("team_members").select("team_id,player_id"), sb.from("profiles").select("id").eq("hidden_in_hall", true)]);
+  const hidden = new Set((hid ?? []).map((h: any) => h.id));
+  const data = (hdata ?? []).filter((r: any) => !hidden.has(r.player_id));
   const top = [...(data ?? [])].sort((a: any, b: any) => Number(b.total_points) - Number(a.total_points)).slice(0, 5).filter((p: any) => Number(p.total_points) > 0);
   const tmap: Record<string, string[]> = {}; mem?.forEach((m: any) => (tmap[m.team_id] ??= []).push(m.player_id));
   const pts: Record<string, Record<string, number>> = {};

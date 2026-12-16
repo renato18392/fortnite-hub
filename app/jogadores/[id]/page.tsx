@@ -9,6 +9,8 @@ export default async function Perfil({ params }: { params: { id: string } }) {
   if (!p) notFound();
   const { data: tm } = await sb.from("team_members").select("team_id").eq("player_id", p.id);
   const ids = (tm ?? []).map(t => t.team_id);
+  const { data: adjs } = await sb.from("point_adjustments").select("delta").eq("player_id", p.id);
+  const adjTotal = (adjs ?? []).reduce((t: number, a: any) => t + Number(a.delta), 0);
   const [{ data: res }, { data: rank }, { data: ach }] = await Promise.all([
     ids.length ? sb.from("match_results").select("placement,kills,points,matches(match_number,championships(id,name,starts_at,status))").in("team_id", ids) : Promise.resolve({ data: [] as any[] }),
     sb.rpc("ranking_players"),
@@ -19,7 +21,7 @@ export default async function Perfil({ params }: { params: { id: string } }) {
   const n = rows.length, sum = (f: (r: any) => number) => rows.reduce((s: number, r: any) => s + f(r), 0);
   const pos = (rank ?? []).findIndex((r: any) => r.player_id === p.id) + 1;
   const stats = [
-    ["Posição", pos ? `${pos}º` : "—"], ["Pontos", sum(r => Number(r.points))], ["Campeonatos", new Set(rows.map((r: any) => r.matches.championships.id)).size],
+    ["Posição", pos ? `${pos}º` : "—"], ["Pontos", sum(r => Number(r.points)) + adjTotal], ["Campeonatos", new Set(rows.map((r: any) => r.matches.championships.id)).size],
     ["Vitórias", rows.filter((r: any) => r.placement === 1).length], ["Eliminações", sum(r => r.kills)],
     ["Média elim.", n ? (sum(r => r.kills) / n).toFixed(2) : "0"], ["Média pontos", n ? (sum(r => Number(r.points)) / n).toFixed(1) : "0"],
     ["Melhor colocação", n ? `${Math.min(...rows.map((r: any) => r.placement))}º` : "—"], ["Melhor partida", n ? Math.max(...rows.map((r: any) => Number(r.points))) : 0],

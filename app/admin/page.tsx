@@ -1,36 +1,21 @@
 import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
-import { revalidatePath } from "next/cache";
-import { supabaseServer } from "@/lib/supabase/server";
-async function create(fd: FormData) {
-  "use server";
-  const name = String(fd.get("name") ?? "").trim(), at = String(fd.get("at") ?? ""), mode = String(fd.get("mode"));
-  if (name.length < 3 || !at) return;
-  await supabaseServer().from("championships").insert({ name, starts_at: new Date(at + ":00-03:00").toISOString(), mode }); // RLS: só admin
-  revalidatePath("/admin");
-}
-async function remove(fd: FormData) {
-  "use server";
-  await supabaseServer().from("championships").delete().eq("id", String(fd.get("id")));
-  revalidatePath("/admin");
-}
-export default async function Admin() {
-  const { data } = await supabaseServer().from("championships").select("*").order("starts_at", { ascending: false });
+const itens = [
+  ["/admin/campeonatos", "🏆", "Campeonatos", "Criar, editar, lançar resultados e finalizar"],
+  ["/admin/jogadores", "👥", "Jogadores", "Cadastrar, editar e remover jogadores"],
+  ["/admin/pontos", "📊", "Pontos e rankings", "Ajustar pontos e ver a classificação"],
+  ["/admin/hall", "👑", "Hall da Fama", "Escolher quem aparece nos pódios"],
+  ["/admin/conquistas", "🏅", "Conquistas", "Criar medalhas e entregar aos jogadores"],
+  ["/admin/temporadas", "📅", "Temporadas", "Organizar o ranking por temporada"],
+  ["/calendario", "🗓️", "Calendário", "Agendar eventos e partidas"],
+  ["/chaveamento", "🥊", "Chaveamento", "Torneios eliminatórios"],
+];
+export default function Painel() {
   return (
-    <div className="space-y-6">
-      <PageHeader title="Painel do Admin" sub="Crie e gerencie tudo da comunidade" mascot="llama" />
-      <div className="flex gap-3"><Link href="/admin/conquistas" className="btn">Conquistas</Link><Link href="/admin/temporadas" className="btn">Temporadas</Link></div>
-      <form action={create} className="card grid md:grid-cols-4 gap-3">
-        <input name="name" required minLength={3} placeholder="Nome" className="input" />
-        <input name="at" type="datetime-local" required className="input" />
-        <select name="mode" className="input"><option value="solo">Solo</option><option value="duo">Duo</option><option value="trio">Trio</option></select>
-        <button className="btn">Criar</button>
-      </form>
-      {(data ?? []).map(c => (
-        <div key={c.id} className="card flex justify-between items-center">
-          <div><b>{c.name}</b> <span className="text-slate-400">· {c.mode} · {c.status} · {new Date(c.starts_at).toLocaleString("pt-BR")}</span></div>
-          <form action={remove}><input type="hidden" name="id" value={c.id} /><button className="text-red-400">Excluir</button></form>
-        </div>))}
+    <div>
+      <PageHeader title="Painel do Admin" sub="Tudo da comunidade em um só lugar" mascot="llama" />
+      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">{itens.map(([h, i, t, d]) => (
+        <Link key={h} href={h} className="card block"><p className="text-4xl mb-2">{i}</p><b className="text-white text-lg">{t}</b><p className="text-sm text-slate-400">{d}</p></Link>))}</div>
     </div>
   );
 }
